@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FlowState — Unified Productivity OS</title>
+  <meta name="description" content="FlowState unifies tasks, intelligent time-blocking, Life Energy Meter, Pomodoro focus, habits, meditation, deadlines, and actionable analytics." />
+  <link rel="icon" href="store/Assets/AppIcon_1024.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Fredoka:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Share+Tech+Mono&family=Silkscreen:wght@400;700&family=Syne:wght@600;700;800&family=VT323&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Retro Computer OS Top Menu Bar (active only when data-theme="retroos") -->
+  <header id="retroTopBar" class="retro-topbar" aria-label="Retro OS Menu Bar">
+    <div class="retro-top-left">
+      <button type="button" class="retro-os-logo" data-view="home"><span>🌙</span> <strong>Flow</strong><sup>OS</sup></button>
+      <button type="button" class="retro-menu-item" data-view="home">📁 Home</button>
+      <button type="button" class="retro-menu-item" data-view="calendar">📁 Calendar</button>
+      <button type="button" class="retro-menu-item" data-view="focus">🎯 Focus</button>
+      <button type="button" class="retro-menu-item" data-view="meditate">🪷 Meditate</button>
+      <button type="button" class="retro-menu-item" data-view="stats">📊 Stats</button>
+    </div>
+    <div class="retro-top-right">
+      <span id="retroTelemetry" class="retro-telemetry">NRG: 0% · STK: 1d</span>
+      <button type="button" id="btnRetroPrefs" class="retro-menu-item">⚙️ Prefs</button>
+      <span class="retro-mascot" aria-hidden="true">👾</span>
+    </div>
+  </header>
+
+  <div id="app" class="app-shell">
+    <!-- Desktop Sidebar Navigation / Mobile Top Bar -->
+    <aside class="side-nav" aria-label="Primary Navigation">
+      <div class="brand-lockup">
+        <div class="brand-orb" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <defs>
+              <linearGradient id="fsBrandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4ade80" />
+                <stop offset="50%" stop-color="#2dd4bf" />
+                <stop offset="100%" stop-color="#818cf8" />
+              </linearGradient>
+            </defs>
+            <circle cx="18" cy="18" r="15" fill="url(#fsBrandGrad)" opacity="0.2" />
+            <path d="M9 20c3-6 7-8 10-4s6 2 8-4" fill="none" stroke="url(#fsBrandGrad)" stroke-width="3" stroke-linecap="round" />
+            <circle cx="25" cy="12" r="2.5" fill="#4ade80" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">FlowState</div>
+          <div class="brand-tag">Productivity OS</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="Main Views">
+        <button class="nav-item active" data-view="home" role="tab" aria-selected="true">
+          <span class="nav-icon" aria-hidden="true">⚡</span>
+          <span class="nav-label">Home</span>
+        </button>
+        <button class="nav-item" data-view="calendar" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label">Calendar</span>
+        </button>
+        <button class="nav-item" data-view="focus" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">🎯</span>
+          <span class="nav-label">Focus</span>
+        </button>
+        <button class="nav-item" data-view="meditate" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">🪷</span>
+          <span class="nav-label">Meditate</span>
+        </button>
+        <button class="nav-item" data-view="stats" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span class="nav-label">Stats</span>
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <button id="btnModeToggle" class="pill-btn subtle full-width" title="Switch between Quick Mode and Guided Mode">
+          <span id="modeBadgeIcon">✨</span>
+          <span id="modeBadgeText">Quick Mode</span>
+        </button>
+        <div class="side-actions-row">
+          <button id="btnThemeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle Theme">🌙</button>
+          <button id="btnNotifications" class="icon-btn" aria-label="Notifications and Quiet Hours" title="Notifications & Quiet Hours">🔔</button>
+          <button id="btnSettings" class="icon-btn" aria-label="Settings, Blueprints & Data" title="Settings & Data">⚙️</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="main-viewport">
+      <!-- Mobile Compact Header -->
+      <header class="mobile-header">
+        <div class="mobile-brand">
+          <span class="mobile-logo-dot" aria-hidden="true"></span>
+          <span class="brand-name">FlowState</span>
+          <span id="mobileDateLabel" class="mobile-date"></span>
+        </div>
+        <div class="mobile-header-actions">
+          <button id="btnMobileMode" class="pill-btn xs subtle" title="Quick / Guided Mode">✨ Quick</button>
+          <button id="btnMobileTheme" class="icon-btn sm" aria-label="Toggle dark mode">🌙</button>
+          <button id="btnMobileNotif" class="icon-btn sm" aria-label="Notifications">🔔</button>
+          <button id="btnMobileSettings" class="icon-btn sm" aria-label="Settings">⚙️</button>
+        </div>
+      </header>
+
+      <!-- Quick Contextual Sub-Nav Bar (1-tap access to Deadlines, Habits, Goals, Backlog) -->
+      <div class="context-strip" aria-label="Quick Filters & Modules">
+        <button class="context-chip" data-subjump="deadlines">
+          <span>⏳ Deadlines</span>
+          <span id="chipDeadlinesCount" class="chip-badge">0</span>
+        </button>
+        <button class="context-chip" data-subjump="habits">
+          <span>🌱 Habits</span>
+          <span id="chipHabitsCount" class="chip-badge">0/0</span>
+        </button>
+        <button class="context-chip" data-subjump="goals">
+          <span>🏔️ Goals & Projects</span>
+          <span id="chipGoalsCount" class="chip-badge">0</span>
+        </button>
+        <button id="btnBacklogReview" class="context-chip accent-soft hidden">
+          <span>📦 Backlog Review</span>
+          <span id="chipBacklogCount" class="chip-badge warn">0</span>
+        </button>
+        <button id="btnGuidedRitual" class="context-chip ritual-chip">
+          <span>🧭 Daily Plan Ritual</span>
+        </button>
+        <button id="btnQuickTour" class="context-chip" title="Open fast Where-Is-What feature tutorial">
+          <span>🎓 Feature Tour</span>
+        </button>
+      </div>
+
+      <!-- VIEW 1: HOME (The WOW Dashboard) -->
+      <section id="view-home" class="view active" aria-labelledby="homeHeading">
+        <div class="view-container">
+          <!-- HERO: Life Energy Meter + Momentum Meter -->
+          <section class="hero-grid" aria-label="Life Energy and Momentum">
+            <div class="glass-card energy-card" id="energyCard">
+              <div class="energy-coral-band">
+                <!-- Animated Orca Stage (visible on Classic B&W Orca theme) -->
+                <div class="orca-ocean-stage" aria-hidden="true">
+                  <svg class="orca-whale-svg" viewBox="0 0 180 70" width="145" height="56">
+                    <!-- Dorsal & body silhouette -->
+                    <path d="M22 44 C42 22, 90 18, 128 32 C146 38, 162 32, 170 22 C164 36, 158 46, 170 54 C156 48, 142 46, 125 50 C88 58, 42 56, 22 44 Z" fill="#ffffff" stroke="#0b0b0d" stroke-width="2.5"/>
+                    <!-- Dorsal fin -->
+                    <path d="M84 23 C86 8, 96 4, 102 22 Z" fill="#0b0b0d"/>
+                    <!-- Black upper saddle + tail -->
+                    <path d="M26 42 C46 22, 92 18, 130 33 C145 39, 159 34, 168 25 C160 39, 146 42, 124 41 C95 40, 62 36, 26 42 Z" fill="#0b0b0d"/>
+                    <!-- Iconic white eye patch -->
+                    <ellipse cx="44" cy="34" rx="7" ry="3.8" transform="rotate(-14 44 34)" fill="#ffffff"/>
+                    <!-- White belly sweep -->
+                    <path d="M32 45 C52 53, 88 53, 118 46 C96 48, 62 47, 32 45 Z" fill="#ffffff"/>
+                    <!-- Pectoral fin -->
+                    <path d="M62 45 C56 58, 68 62, 74 47 Z" fill="#0b0b0d"/>
+                  </svg>
+                  <div class="orca-wave-line"></div>
+                </div>
+                <div class="energy-header">
+                  <div>
+                    <div class="eyebrow">LIFE ENERGY METER</div>
+                    <h1 id="homeHeading" class="hero-title">
+                      <span id="energyGreeting">Good morning</span>
+                      <span class="energy-status-pill" id="energyStatusPill">Balanced Flow</span>
+                    </h1>
+                  </div>
+                  <div class="energy-numbers">
+                    <span id="energyUsedLabel" class="big-stat">0%</span>
+                    <span id="energyHoursLabel" class="muted-stat">0h / 8h</span>
+                  </div>
+                </div>
+
+                <!-- Liquid Fill Gauge -->
+                <div class="liquid-gauge-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="energyProgressRole">
+                  <div class="liquid-gauge-track">
+                    <div class="liquid-fill" id="energyLiquidFill" style="width: 0%;">
+                      <div class="liquid-wave wave-1"></div>
+                      <div class="liquid-wave wave-2"></div>
+                    </div>
+                    <div class="capacity-marker" style="left: 80%;" title="80% sustainable threshold"></div>
+                  </div>
+                  <div class="gauge-ticks">
+                    <span>Light</span>
+                    <span>Sweet Spot (80%)</span>
+                    <span>Full</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="energy-bottom-body">
+                <!-- Gentle Overload Warning (shown when >= 80%) -->
+                <div id="energyWarningBanner" class="energy-warning hidden" role="status">
+                  <div class="warning-text">
+                    <span>🌊</span>
+                    <span>Whoa, that's a full day — want to spread this out?</span>
+                  </div>
+                  <button id="btnSpreadDay" class="pill-btn xs primary">Spread Out</button>
+                </div>
+
+                <!-- Energy Breakdown Pastel Tiles -->
+                <div class="energy-meta-row">
+                  <div class="meta-pill"><span class="dot light"></span> Light <strong id="countLight">0</strong></div>
+                  <div class="meta-pill"><span class="dot medium"></span> Medium <strong id="countMedium">0</strong></div>
+                  <div class="meta-pill"><span class="dot heavy"></span> Heavy <strong id="countHeavy">0</strong></div>
+                  <div class="meta-pill restore" title="Meditation restores daily energy"><span class="dot calm"></span> Restored <strong id="energyRestoredLabel">+0%</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Momentum Meter Card -->
+            <div class="glass-card momentum-card">
+              <div class="momentum-top">
+                <div>
+                  <div class="eyebrow">MOMENTUM</div>
+                  <div class="momentum-title-row">
+                    <strong id="momentumScoreLabel">0%</strong>
+                    <span class="streak-chip" id="streakChip">🔥 0d</span>
+                  </div>
+                </div>
+                <button id="btnWeeklyRecap" class="pill-btn xs subtle">Weekly Recap</button>
+              </div>
+              <div class="momentum-visual-wrap" aria-hidden="true">
+                <!-- Animated SVG Growing Plant + Warm Flame Aura -->
+                <svg id="momentumSvg" class="momentum-plant" viewBox="0 0 120 110" width="108" height="98">
+                  <defs>
+                    <radialGradient id="auraGrad" cx="50%" cy="60%" r="50%">
+                      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.35" />
+                      <stop offset="100%" stop-color="#4ade80" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="64" r="42" fill="url(#auraGrad)" class="momentum-aura" />
+                  <!-- Pot -->
+                  <path d="M42 82 L78 82 L72 102 L48 102 Z" fill="var(--surface-strong)" stroke="var(--border-subtle)" stroke-width="2" />
+                  <rect x="38" y="76" width="44" height="8" rx="4" fill="var(--accent-teal)" opacity="0.85" />
+                  <!-- Stem & Leaves (scaled by JS momentum) -->
+                  <g id="plantGroup" class="plant-sway">
+                    <path id="plantStem" d="M60 76 Q58 55 60 36" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" />
+                    <path id="leafLeft" d="M59 58 Q38 48 40 36 Q52 40 59 54" fill="#4ade80" />
+                    <path id="leafRight" d="M60 50 Q82 40 80 28 Q68 32 60 46" fill="#2dd4bf" />
+                    <circle id="plantBloom" cx="60" cy="28" r="8" fill="#fbbf24" />
+                  </g>
+                </svg>
+              </div>
+              <p id="momentumCaption" class="momentum-caption">Complete a task or habit to nourish your flow.</p>
+            </div>
+          </section>
+
+          <!-- ALWAYS-VISIBLE QUICK ADD + TIME COST PREVIEW -->
+          <section class="glass-card quick-add-card" aria-label="Quick Add Task">
+            <form id="quickAddForm" class="quick-add-form" autocomplete="off">
+              <div class="quick-input-row">
+                <span class="quick-plus" aria-hidden="true">+</span>
+                <input
+                  id="quickTaskInput"
+                  type="text"
+                  class="quick-input"
+                  placeholder="Add task... try 'Write essay tomorrow 3pm 1h !high #study' (Press /)"
+                  aria-label="Quick add task with natural language"
+                />
+                <button type="button" id="btnVoiceInput" class="icon-btn sm" title="Voice input (if supported)" aria-label="Voice input">🎙️</button>
+                <button type="button" id="btnExpandTaskOptions" class="icon-btn sm" title="More task options" aria-label="Expand task options">🎛️</button>
+                <button type="submit" class="pill-btn primary">Add</button>
+              </div>
+
+              <!-- Duration Chips + Weight + Live NLP Preview -->
+              <div class="quick-controls-row">
+                <div class="chip-group" role="group" aria-label="Estimated Duration">
+                  <span class="control-label">Duration:</span>
+                  <button type="button" class="dur-chip" data-dur="15">15m</button>
+                  <button type="button" class="dur-chip active" data-dur="30">30m</button>
+                  <button type="button" class="dur-chip" data-dur="60">1h</button>
+                  <button type="button" class="dur-chip" data-dur="120">2h</button>
+                  <input id="quickCustomDur" type="number" min="5" max="480" step="5" value="30" class="dur-custom-input" aria-label="Custom minutes" />
+                  <span class="unit-label">m</span>
+                </div>
+
+                <div class="chip-group" role="group" aria-label="Task Weight">
+                  <span class="control-label">Weight:</span>
+                  <button type="button" class="weight-chip" data-weight="auto">Auto</button>
+                  <button type="button" class="weight-chip" data-weight="light">Light</button>
+                  <button type="button" class="weight-chip" data-weight="medium">Medium</button>
+                  <button type="button" class="weight-chip" data-weight="heavy">Heavy</button>
+                </div>
+              </div>
+
+              <!-- TIME COST PREVIEW BAR (Signature Feature) -->
+              <div id="timeCostPreview" class="time-cost-preview" aria-live="polite">
+                <span class="hourglass-anim" aria-hidden="true">⏳</span>
+                <span id="timeCostText">This will cost <strong>~0.5 hours</strong> of your day (6% Energy · Medium weight)</span>
+                <span id="nlpParsedChips" class="nlp-chips"></span>
+              </div>
+
+              <!-- Expandable Extra Fields (Progressive Disclosure) -->
+              <div id="quickExtraFields" class="quick-extra hidden">
+                <div class="extra-grid">
+                  <label class="field">
+                    <span>Project / Area</span>
+                    <select id="quickProjectSelect"></select>
+                  </label>
+                  <label class="field">
+                    <span>Priority</span>
+                    <select id="quickPrioritySelect">
+                      <option value="low">Low</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="high">High</option>
+                      <option value="urgent">Urgent</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Due Date (Deadline)</span>
+                    <input type="datetime-local" id="quickDueInput" />
+                  </label>
+                  <label class="field">
+                    <span>Scheduled Session</span>
+                    <input type="datetime-local" id="quickScheduleInput" />
+                  </label>
+                  <label class="field">
+                    <span>Recurrence</span>
+                    <select id="quickRecurSelect">
+                      <option value="none">One-time</option>
+                      <option value="daily">Daily</option>
+                      <option value="weekdays">Weekdays</option>
+                      <option value="weekly">Weekly</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Goal Link</span>
+                    <select id="quickGoalSelect"></select>
+                  </label>
+                </div>
+                <div class="extra-grid-2">
+                  <label class="field">
+                    <span>Tags (comma-separated)</span>
+                    <input type="text" id="quickTagsInput" placeholder="e.g. deep-work, study" />
+                  </label>
+                  <label class="field">
+                    <span>Category</span>
+                    <select id="quickCategorySelect">
+                      <option value="task">Task</option>
+                      <option value="assignment">Assignment / Exam</option>
+                      <option value="meeting">Meeting</option>
+                      <option value="personal">Personal</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- INTELLIGENT SCHEDULER BAR + DAILY DRAFT PLANNER -->
+          <section class="glass-card smart-bar">
+            <div class="smart-bar-left">
+              <div class="smart-icon" aria-hidden="true">🧠</div>
+              <div>
+                <div class="smart-title">Intelligent Scheduler</div>
+                <div id="smartSubtitle" class="smart-sub">Ready to organize your open energy slots with explanations & undo.</div>
+              </div>
+            </div>
+            <div class="smart-bar-actions">
+              <button id="btnAutoDraftPlan" class="pill-btn primary-soft">✨ Draft My Day</button>
+              <button id="btnUndoSchedule" class="pill-btn subtle hidden">↩️ Undo</button>
+            </div>
+          </section>
+
+          <!-- Pending Schedule Proposal Drawer (Explainable AI Scheduling) -->
+          <section id="scheduleProposalCard" class="glass-card proposal-card hidden" aria-live="polite">
+            <div class="proposal-header">
+              <div>
+                <div class="eyebrow">PROPOSED SCHEDULE CHANGES</div>
+                <h3>Review & Approve Your Flow</h3>
+              </div>
+              <div class="proposal-actions">
+                <button id="btnApproveSchedule" class="pill-btn primary">Approve All</button>
+                <button id="btnDismissSchedule" class="pill-btn subtle">Dismiss</button>
+              </div>
+            </div>
+            <div id="scheduleProposalList" class="proposal-list"></div>
+          </section>
+
+          <!-- HOME TWO-COLUMN WORKSPACE: Tasks + Today's Timeline & Habits -->
+          <div class="home-columns">
+            <!-- Left: Tasks List with Tabs (Today / Upcoming / All) -->
+            <section class="glass-card tasks-panel">
+              <div class="panel-header">
+                <div class="segmented-tabs" role="tablist" aria-label="Task Filter">
+                  <button class="seg-tab active" data-taskfilter="today">Today</button>
+                  <button class="seg-tab" data-taskfilter="scheduled">Scheduled</button>
+                  <button class="seg-tab" data-taskfilter="all">All</button>
+                  <button class="seg-tab" data-taskfilter="completed">Done</button>
+                </div>
+                <select id="projectFilterSelect" class="compact-select" aria-label="Filter by project">
+                  <option value="all">All Projects</option>
+                </select>
+              </div>
+              <div id="homeTaskList" class="task-list" role="list"></div>
+            </section>
+
+            <!-- Right: Integrated Today Timeline + Quick Habit Check-ins -->
+            <div class="home-side-stack">
+              <section class="glass-card timeline-mini-panel">
+                <div class="panel-header">
+                  <h3>🕒 Today's Time Blocks</h3>
+                  <button class="text-btn" data-goto="calendar">Full Calendar →</button>
+                </div>
+                <div id="homeTimelineList" class="mini-timeline"></div>
+              </section>
+
+              <section class="glass-card habits-mini-panel">
+                <div class="panel-header">
+                  <h3>🌱 Daily Habits</h3>
+                  <button class="text-btn" data-subjump="habits">Manage & Insights →</button>
+                </div>
+                <div id="homeHabitsList" class="mini-habits"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CALENDAR (Month / Week / Day / Timeline + Drag-to-Block + ICS Import) -->
+      <section id="view-calendar" class="view" aria-label="Calendar and Time Blocking">
+        <div class="view-container">
+          <div class="glass-card calendar-toolbar">
+            <div class="cal-nav-left">
+              <button id="calPrevBtn" class="icon-btn sm" aria-label="Previous period">◀</button>
+              <h2 id="calPeriodTitle" class="cal-title">December 2026</h2>
+              <button id="calNextBtn" class="icon-btn sm" aria-label="Next period">▶</button>
+              <button id="calTodayBtn" class="pill-btn xs subtle">Today</button>
+            </div>
+            <div class="cal-nav-right">
+              <div class="segmented-tabs" role="tablist" aria-label="Calendar Mode">
+                <button class="seg-tab active" data-calmode="timeline">Timeline</button>
+                <button class="seg-tab" data-calmode="day">Day</button>
+                <button class="seg-tab" data-calmode="week">Week</button>
+                <button class="seg-tab" data-calmode="month">Month</button>
+              </div>
+              <label class="pill-btn xs subtle file-pill" title="Import .ics from Google or Apple Calendar">
+                📥 Import .ics
+                <input type="file" id="icsImportInput" accept=".ics,text/calendar" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="calendar-workspace">
+            <!-- Unscheduled / Draggable Tasks Tray -->
+            <aside class="glass-card unscheduled-tray">
+              <div class="panel-header">
+                <h3>📌 Drag to Time-Block</h3>
+                <span class="hint-text">or tap +</span>
+              </div>
+              <div id="calUnscheduledList" class="tray-list"></div>
+            </aside>
+
+            <!-- Calendar Canvas -->
+            <div class="glass-card calendar-canvas" id="calendarCanvas"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: FOCUS / POMODORO TIMER -->
+      <section id="view-focus" class="view" aria-label="Focus and Pomodoro Timer">
+        <div class="view-container focus-layout">
+          <div class="glass-card focus-main-card">
+            <div class="focus-mode-tabs" role="tablist">
+              <button class="seg-tab active" data-focusmode="pomodoro">Pomodoro (25/5)</button>
+              <button class="seg-tab" data-focusmode="deep">Deep Work (50/10)</button>
+              <button class="seg-tab" data-focusmode="custom">Custom</button>
+              <button class="seg-tab" data-focusmode="stopwatch">Stopwatch</button>
+            </div>
+
+            <div id="customFocusControls" class="custom-focus-row hidden">
+              <label>Focus (m): <input type="number" id="customFocusMins" value="35" min="5" max="120" /></label>
+              <label>Break (m): <input type="number" id="customBreakMins" value="7" min="1" max="30" /></label>
+              <label><input type="checkbox" id="adaptiveBreakToggle" checked /> Adaptive Break</label>
+            </div>
+
+            <!-- Task Linker -->
+            <div class="focus-task-linker">
+              <label for="focusTaskSelect" class="control-label">Focusing on:</label>
+              <select id="focusTaskSelect" class="focus-select"></select>
+            </div>
+
+            <!-- Animated Circular Ring -->
+            <div class="timer-ring-wrap" id="timerRingWrap">
+              <svg class="timer-svg" viewBox="0 0 240 240" width="240" height="240">
+                <defs>
+                  <linearGradient id="focusRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ee5d76" />
+                    <stop offset="50%" stop-color="#f3b340" />
+                    <stop offset="100%" stop-color="#398974" />
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="120" r="115" fill="none" stroke="var(--border-subtle)" stroke-width="2" stroke-dasharray="3 8" />
+                <circle class="ring-bg" cx="120" cy="120" r="104" />
+                <circle id="timerProgressCircle" class="ring-progress" cx="120" cy="120" r="104" stroke="url(#focusRingGrad)" />
+              </svg>
+              <div class="timer-center">
+                <div id="timerPhaseLabel" class="timer-phase">FOCUS SESSION</div>
+                <div id="timerDisplay" class="timer-digits">25:00</div>
+                <div id="timerSessionBadge" class="timer-sub">Session #1 · Streak 0</div>
+              </div>
+            </div>
+
+            <div class="focus-controls">
+              <button id="btnFocusStart" class="pill-btn primary lg">▶ Start Focus</button>
+              <button id="btnFocusPause" class="pill-btn subtle lg hidden">⏸ Pause</button>
+              <button id="btnFocusComplete" class="pill-btn primary-soft lg" title="Finish and log elapsed focus time">✓ Complete & Log</button>
+              <button id="btnFocusReset" class="pill-btn subtle">↺ Reset</button>
+            </div>
+
+            <!-- Ambient Sound + Deep Work Lock -->
+            <div class="focus-extras-bar">
+              <div class="ambient-controls">
+                <span>🎧 Ambient:</span>
+                <button class="ambient-btn active" data-sound="off">Off</button>
+                <button class="ambient-btn" data-sound="rain">Soft Rain</button>
+                <button class="ambient-btn" data-sound="warm">Warm Pad</button>
+                <button class="ambient-btn" data-sound="brown">Brown Noise</button>
+              </div>
+              <label class="toggle-inline">
+                <input type="checkbox" id="deepWorkLockToggle" />
+                <span>🛡️ Deep-Work Shield (mute non-urgent alerts)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Session Analytics & Duration Learning Card -->
+          <div class="glass-card focus-analytics-card">
+            <h3>📈 Focus Intelligence & Duration Learning</h3>
+            <div class="focus-kpi-grid">
+              <div class="kpi-box">
+                <span class="kpi-val" id="focusTodayMins">0m</span>
+                <span class="kpi-lbl">Today's Focus</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-val" id="focusTotalSessions">0</span>
+                <span class="kpi-lbl">Sessions Logged</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-val" id="focusAccuracyScore">—</span>
+                <span class="kpi-lbl">Estimate Accuracy</span>
+              </div>
+            </div>
+            <div id="durationLearningBox" class="learning-insights"></div>
+            <h4 class="subhead">Recent Focus Sessions</h4>
+            <div id="recentFocusList" class="recent-sessions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: MEDITATE / MINDFULNESS -->
+      <section id="view-meditate" class="view" aria-label="Meditation and Mindfulness">
+        <div class="view-container meditate-layout">
+          <div class="glass-card meditate-card">
+            <div class="eyebrow">MINDFUL RECHARGE</div>
+            <h2>Breathe & Restore Your Energy</h2>
+            <p class="muted-text">Taking 2–10 minutes to reset restores <strong>+5% to +15% Life Energy</strong> and improves completion quality.</p>
+
+            <div class="meditate-presets">
+              <button class="preset-pill active" data-medmins="2">2 min · Quick Reset (+5% ⚡)</button>
+              <button class="preset-pill" data-medmins="5">5 min · Calm Focus (+10% ⚡)</button>
+              <button class="preset-pill" data-medmins="10">10 min · Deep Recharge (+15% ⚡)</button>
+            </div>
+
+            <div class="breath-pattern-row">
+              <label>Rhythm:
+                <select id="breathPatternSelect">
+                  <option value="calm">4-4-6 Calming Breath</option>
+                  <option value="box">4-4-4-4 Box Breathing</option>
+                  <option value="energize">4-2-4 Gentle Wakeup</option>
+                </select>
+              </label>
+              <label class="toggle-inline">
+                <input type="checkbox" id="meditateAudioToggle" />
+                <span>🔔 Soft Singing Bowl & Pad</span>
+              </label>
+            </div>
+
+            <!-- Expanding/Contracting Breathing Circle -->
+            <div class="breathing-stage">
+              <div class="breath-aura"></div>
+              <div id="breathCircle" class="breath-circle">
+                <div class="breath-inner">
+                  <div id="breathCue" class="breath-cue">Ready</div>
+                  <div id="meditateTimerDisplay" class="breath-timer">02:00</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="meditate-actions">
+              <button id="btnMeditateStart" class="pill-btn primary lg">🪷 Begin Session</button>
+              <button id="btnMeditateStop" class="pill-btn subtle lg hidden">Stop</button>
+              <button id="btnMeditateFinishEarly" class="pill-btn primary-soft hidden">Finish & Claim Energy</button>
+            </div>
+
+            <div id="meditationStatsRow" class="meditation-footer">
+              <span>Total Mindful Minutes: <strong id="totalMeditateMins">0</strong>m</span>
+              <span>Energy Restored Today: <strong id="meditateEnergyToday">+0%</strong></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: STATS / ANALYTICS / GAMIFICATION -->
+      <section id="view-stats" class="view" aria-label="Analytics, Insights, and Achievements">
+        <div class="view-container">
+          <div class="stats-header-row">
+            <div>
+              <div class="eyebrow">ANALYTICS & INSIGHTS</div>
+              <h2>Your Productivity Story</h2>
+            </div>
+            <div class="segmented-tabs" role="tablist">
+              <button class="seg-tab active" data-statsrange="week">This Week</button>
+              <button class="seg-tab" data-statsrange="month">This Month</button>
+            </div>
+          </div>
+
+          <!-- 3 Quality Pillars (Fixing Todoist Karma vanity metric) -->
+          <section class="stats-kpi-grid">
+            <div class="glass-card kpi-card">
+              <span class="eyebrow">COMPLETION QUALITY</span>
+              <div class="kpi-big" id="statQualityScore">0%</div>
+              <p class="kpi-note">On-time + high-priority focus ratio (not just task count)</p>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="eyebrow">DEEP FOCUS TIME</span>
+              <div class="kpi-big" id="statFocusHours">0h</div>
+              <p class="kpi-note" id="statFocusDelta">Logged across Pomodoro & Deep Work</p>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="eyebrow">GOAL MOMENTUM</span>
+              <div class="kpi-big" id="statGoalProgress">0%</div>
+              <p class="kpi-note">Average milestone progress across active goals</p>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="eyebrow">HABIT CONSISTENCY</span>
+              <div class="kpi-big" id="statHabitRate">0%</div>
+              <p class="kpi-note">7-day rolling consistency without guilt penalties</p>
+            </div>
+          </section>
+
+          <!-- Actionable Insights Engine -->
+          <section class="glass-card insights-panel">
+            <div class="panel-header">
+              <h3>💡 Actionable Insights (Why & What Next)</h3>
+              <button id="btnOpenRecapFromStats" class="pill-btn xs primary-soft">🎉 Open Weekly Recap</button>
+            </div>
+            <div id="actionableInsightsList" class="insights-list"></div>
+          </section>
+
+          <!-- Charts Grid -->
+          <div class="charts-grid">
+            <section class="glass-card chart-card">
+              <h3>📊 Focus & Completions Trend</h3>
+              <div id="trendChartContainer" class="svg-chart-box"></div>
+            </section>
+            <section class="glass-card chart-card">
+              <h3>🧭 Time Allocation by Area</h3>
+              <div id="areaChartContainer" class="svg-chart-box"></div>
+            </section>
+          </div>
+
+          <!-- Badges & Milestones -->
+          <section class="glass-card badges-panel">
+            <div class="panel-header">
+              <h3>🏅 Mindful Milestones</h3>
+              <span class="muted-text" id="badgesCountLabel">0 / 8 unlocked</span>
+            </div>
+            <div id="badgesGrid" class="badges-grid"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW: DEADLINES TRACKER -->
+      <section id="view-deadlines" class="view" aria-label="Assignment and Deadline Tracker">
+        <div class="view-container">
+          <div class="subview-header">
+            <button class="pill-btn subtle sm" data-goto="home">← Home</button>
+            <div>
+              <div class="eyebrow">DEADLINE & ASSIGNMENT TRACKER</div>
+              <h2>Live Countdowns</h2>
+            </div>
+            <button id="btnAddDeadlineQuick" class="pill-btn primary sm">+ New Deadline</button>
+          </div>
+          <div id="deadlinesGrid" class="deadlines-grid"></div>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW: HABITS TRACKER -->
+      <section id="view-habits" class="view" aria-label="Native Habit Tracker">
+        <div class="view-container">
+          <div class="subview-header">
+            <button class="pill-btn subtle sm" data-goto="home">← Home</button>
+            <div>
+              <div class="eyebrow">CONNECTED HABIT ENGINE</div>
+              <h2>Routines, Consistency & Calendar Links</h2>
+            </div>
+            <button id="btnOpenNewHabit" class="pill-btn primary sm">+ New Habit</button>
+          </div>
+
+          <!-- New Habit Form (collapsible) -->
+          <form id="newHabitForm" class="glass-card habit-form hidden">
+            <div class="extra-grid">
+              <label class="field">
+                <span>Habit Name</span>
+                <input type="text" id="habitTitleInput" placeholder="e.g. Morning Hydration or 20m Reading" required />
+              </label>
+              <label class="field">
+                <span>Routine</span>
+                <select id="habitRoutineSelect">
+                  <option value="morning">🌅 Morning Routine</option>
+                  <option value="afternoon">☀️ Afternoon Routine</option>
+                  <option value="evening">🌙 Evening Routine</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Frequency</span>
+                <select id="habitFreqSelect">
+                  <option value="daily">Every Day</option>
+                  <option value="weekdays">Weekdays</option>
+                  <option value="3x">3x / Week</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Time Slot (blocks calendar)</span>
+                <input type="time" id="habitTimeInput" value="08:00" />
+              </label>
+              <label class="field">
+                <span>Duration (mins)</span>
+                <input type="number" id="habitDurInput" value="15" min="5" max="120" />
+              </label>
+              <label class="field">
+                <span>Link to Goal</span>
+                <select id="habitGoalSelect"></select>
+              </label>
+            </div>
+            <div class="form-actions-right">
+              <button type="button" id="btnCancelHabit" class="pill-btn subtle">Cancel</button>
+              <button type="submit" class="pill-btn primary">Create Habit</button>
+            </div>
+          </form>
+
+          <div id="habitsFullGrid" class="habits-full-grid"></div>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW: GOALS & PROJECTS (Things 3 Areas + Milestones + Dependencies) -->
+      <section id="view-goals" class="view" aria-label="Goals, Projects, and Milestones">
+        <div class="view-container">
+          <div class="subview-header">
+            <button class="pill-btn subtle sm" data-goto="home">← Home</button>
+            <div>
+              <div class="eyebrow">LONG-TERM ALIGNMENT</div>
+              <h2>Goals, Areas & Projects</h2>
+            </div>
+            <div class="header-btn-group">
+              <button id="btnNewGoalModal" class="pill-btn primary-soft sm">+ New Goal</button>
+              <button id="btnNewProjectModal" class="pill-btn primary sm">+ New Project</button>
+            </div>
+          </div>
+
+          <div class="goals-projects-grid">
+            <section class="glass-card">
+              <h3>🏔️ Long-Term Goals & Milestones</h3>
+              <div id="goalsList" class="goals-list"></div>
+            </section>
+            <section class="glass-card">
+              <h3>🗂️ Areas & Projects (with Collaborators)</h3>
+              <div id="projectsList" class="projects-list"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Retro Computer OS Right-Edge Desktop Icons (active only on data-theme="retroos") -->
+    <aside id="retroDesktopDock" class="retro-desktop-dock" aria-label="Retro Desktop Icons">
+      <button type="button" class="retro-desk-icon" id="btnRetroDisk">
+        <span class="retro-ico-box" style="background:#ebd48c;">💾</span>
+        <span class="retro-ico-lbl">Disk</span>
+      </button>
+      <button type="button" class="retro-desk-icon" data-view="home">
+        <span class="retro-ico-box" style="background:#eae9e1;">🖥️</span>
+        <span class="retro-ico-lbl">HD1</span>
+      </button>
+      <button type="button" class="retro-desk-icon" data-subjump="deadlines">
+        <span class="retro-ico-box" style="background:#efb1c7;">⏳</span>
+        <span class="retro-ico-lbl">Due</span>
+      </button>
+      <button type="button" class="retro-desk-icon" data-subjump="habits">
+        <span class="retro-ico-box" style="background:#a3d997;">🌱</span>
+        <span class="retro-ico-lbl">Habits</span>
+      </button>
+      <button type="button" class="retro-desk-icon" data-subjump="goals">
+        <span class="retro-ico-box" style="background:#9ec4eb;">🏔️</span>
+        <span class="retro-ico-lbl">Goals</span>
+      </button>
+      <button type="button" class="retro-desk-icon" id="btnRetroConsole">
+        <span class="retro-ico-box" style="background:#4a4d5c;color:#a3d997;">&gt;_</span>
+        <span class="retro-ico-lbl">Console</span>
+      </button>
+      <button type="button" class="retro-desk-icon" id="btnRetroTrash" style="margin-top:auto;">
+        <span class="retro-ico-box" style="background:#d89b52;">🗑️</span>
+        <span class="retro-ico-lbl">Garbage</span>
+      </button>
+    </aside>
+
+    <!-- Mobile Bottom Navigation Bar (Max 2 taps to any core feature) -->
+    <nav class="bottom-nav" role="tablist" aria-label="Mobile Navigation">
+      <button class="bottom-item active" data-view="home" role="tab" aria-selected="true">
+        <span class="b-icon">⚡</span>
+        <span class="b-label">Home</span>
+      </button>
+      <button class="bottom-item" data-view="calendar" role="tab" aria-selected="false">
+        <span class="b-icon">📅</span>
+        <span class="b-label">Calendar</span>
+      </button>
+      <button class="bottom-item" data-view="focus" role="tab" aria-selected="false">
+        <span class="b-icon">🎯</span>
+        <span class="b-label">Focus</span>
+      </button>
+      <button class="bottom-item" data-view="meditate" role="tab" aria-selected="false">
+        <span class="b-icon">🪷</span>
+        <span class="b-label">Meditate</span>
+      </button>
+      <button class="bottom-item" data-view="stats" role="tab" aria-selected="false">
+        <span class="b-icon">📊</span>
+        <span class="b-label">Stats</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODALS & DRAWERS -->
+
+  <!-- Onboarding Welcome + Blueprint Picker -> launches Live Spotlight Tour -->
+  <div id="onboardingOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+    <div class="modal-card modal-lg onboarding-card">
+      <div class="onboard-dots">
+        <span class="o-dot active" data-step="0"></span>
+        <span class="o-dot" data-step="1"></span>
+      </div>
+
+      <div id="onboardStep0" class="onboard-step">
+        <div class="onboard-art">🌊</div>
+        <h2 id="onboardTitle">Welcome to FlowState</h2>
+        <p>We loaded a few <strong>preset sample tasks</strong> so every screen comes alive immediately. Pick a starting blueprint below, then we'll give you a fast live pointer tour of every feature before you clear them and create your own!</p>
+        <div class="template-grid">
+          <button class="template-card active" data-template="professional">
+            <strong>💼 Professional</strong>
+            <span>Deep work blocks, sprint milestones, meeting buffers &amp; evening wind-down.</span>
+          </button>
+          <button class="template-card" data-template="student">
+            <strong>🎓 Student</strong>
+            <span>Assignment countdowns, study blocks, exam prep goals &amp; Pomodoro habits.</span>
+          </button>
+          <button class="template-card" data-template="personal">
+            <strong>🌿 Personal Balance</strong>
+            <span>Life admin, wellness habits, mindful breathing &amp; calm daily pacing.</span>
+          </button>
+          <button class="template-card" data-template="clean">
+            <strong>🎨 Clean Canvas</strong>
+            <span>Minimal 1-task starter if you prefer almost nothing pre-loaded.</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="onboardStep1" class="onboard-step hidden"></div>
+      <div id="onboardStep2" class="onboard-step hidden"></div>
+      <div id="onboardStep3" class="onboard-step hidden"></div>
+
+      <div class="onboard-footer">
+        <button id="btnOnboardSkip" class="text-btn">Skip Tour</button>
+        <div class="onboard-nav-btns">
+          <button id="btnOnboardBack" class="pill-btn subtle hidden">Back</button>
+          <button id="btnOnboardNext" class="pill-btn primary">🚀 Start Live Feature Tour →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail / Edit Modal (Subtasks, Dependencies, Notes, Custom Fields, Collaboration) -->
+  <div id="taskModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Edit Task</h3>
+        <button id="btnCloseTaskModal" class="icon-btn sm" aria-label="Close">✕</button>
+      </div>
+      <form id="taskEditForm" class="modal-body-form">
+        <input type="hidden" id="editTaskId" />
+        <label class="field">
+          <span>Title</span>
+          <input type="text" id="editTaskTitle" required />
+        </label>
+        <label class="field">
+          <span>Notes</span>
+          <textarea id="editTaskNotes" rows="2" placeholder="Context, links, or next physical action..."></textarea>
+        </label>
+        <div class="extra-grid">
+          <label class="field">
+            <span>Duration (mins)</span>
+            <input type="number" id="editTaskDuration" min="5" max="480" step="5" />
+          </label>
+          <label class="field">
+            <span>Weight</span>
+            <select id="editTaskWeight">
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="heavy">Heavy</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Priority</span>
+            <select id="editTaskPriority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="editTaskCategory">
+              <option value="task">Task</option>
+              <option value="assignment">Assignment / Exam</option>
+              <option value="meeting">Meeting</option>
+              <option value="personal">Personal</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Due Date (Deadline)</span>
+            <input type="datetime-local" id="editTaskDue" />
+          </label>
+          <label class="field">
+            <span>Scheduled Work Session</span>
+            <input type="datetime-local" id="editTaskScheduled" />
+          </label>
+          <label class="field">
+            <span>Project</span>
+            <select id="editTaskProject"></select>
+          </label>
+          <label class="field">
+            <span>Linked Goal</span>
+            <select id="editTaskGoal"></select>
+          </label>
+          <label class="field">
+            <span>Blocked By (Dependency)</span>
+            <select id="editTaskDep"></select>
+          </label>
+          <label class="field">
+            <span>Assignee (Optional Collab)</span>
+            <input type="text" id="editTaskAssignee" placeholder="Me (or teammate name)" />
+          </label>
+        </div>
+
+        <div class="subtasks-editor">
+          <div class="subhead-row">
+            <span>Checklist / Subtasks</span>
+          </div>
+          <div id="editSubtasksList" class="subtasks-list"></div>
+          <div class="subtask-add-row">
+            <input type="text" id="newSubtaskInput" placeholder="Add subtask..." />
+            <button type="button" id="btnAddSubtask" class="pill-btn xs primary-soft">+ Add</button>
+          </div>
+        </div>
+
+        <div class="modal-footer-row">
+          <label class="toggle-inline">
+            <input type="checkbox" id="editTaskLocked" />
+            <span>🔒 Lock session from auto-rescheduling</span>
+          </label>
+          <div class="form-actions-right">
+            <button type="button" id="btnDeleteTask" class="pill-btn danger-soft">Delete</button>
+            <button type="submit" class="pill-btn primary">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backlog Review Modal -->
+  <div id="backlogModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">GENTLE BACKLOG REVIEW</div>
+          <h3>No worries — let's refresh your list</h3>
+        </div>
+        <button id="btnCloseBacklog" class="icon-btn sm" aria-label="Close">✕</button>
+      </div>
+      <p class="muted-text">Unfinished or unscheduled tasks pile up in every app. Reschedule what matters, let go of what doesn't.</p>
+      <div id="backlogList" class="backlog-list"></div>
+    </div>
+  </div>
+
+  <!-- Guided Daily Ritual Modal (Configurable & Skippable) -->
+  <div id="ritualModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">GUIDED DAILY RITUAL</div>
+          <h3>Design a Calm, Realistic Day</h3>
+        </div>
+        <button id="btnCloseRitual" class="icon-btn sm" aria-label="Close">✕</button>
+      </div>
+      <div class="ritual-body">
+        <label class="field">
+          <span>1. How is your energy capacity today?</span>
+          <select id="ritualCapacitySelect">
+            <option value="360">Gentle Day (6h capacity)</option>
+            <option value="480" selected>Balanced Day (8h capacity)</option>
+            <option value="600">High Focus Day (10h capacity)</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>2. Pick up to 3 top priorities for today:</span>
+          <div id="ritualTopTasks" class="ritual-picks"></div>
+        </div>
+        <label class="toggle-inline">
+          <input type="checkbox" id="ritualSkipPref" />
+          <span>Always use Quick Mode (skip guided prompt)</span>
+        </label>
+      </div>
+      <div class="modal-footer-row">
+        <button id="btnSkipRitual" class="pill-btn subtle">Skip</button>
+        <button id="btnApplyRitual" class="pill-btn primary">✨ Generate Balanced Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Recap Modal -->
+  <div id="recapModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card recap-card">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">WEEKLY RECAP</div>
+          <h3>Your FlowState Highlights 🎉</h3>
+        </div>
+        <button id="btnCloseRecap" class="icon-btn sm" aria-label="Close">✕</button>
+      </div>
+      <div id="recapContent" class="recap-content"></div>
+      <div class="modal-footer-row">
+        <button id="btnDoneRecap" class="pill-btn primary full-width">Keep Flowing ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings / Blueprints / Notifications / JSON Export Modal -->
+  <div id="settingsModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>⚙️ Settings & Preferences</h3>
+        </div>
+        <button id="btnCloseSettings" class="icon-btn sm" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Settings Tabs -->
+      <div class="segmented-tabs" role="tablist" aria-label="Settings Tabs" style="margin-bottom:14px;flex-wrap:wrap;">
+        <button type="button" class="seg-tab active" data-settingstab="general" role="tab" aria-selected="true">⚙️ General &amp; Data</button>
+        <button type="button" class="seg-tab" data-settingstab="preferences" role="tab" aria-selected="false">🎨 Color Themes</button>
+        <button type="button" class="seg-tab" data-settingstab="uiworlds" role="tab" aria-selected="false">🕹️ UI Worlds</button>
+      </div>
+
+      <!-- TAB 1: GENERAL & DATA -->
+      <div id="settingsTabGeneral" class="settings-sections">
+        <div class="settings-group">
+          <h4>Energy & Experience</h4>
+          <div class="extra-grid">
+            <label class="field">
+              <span>Daily Energy Capacity (hours)</span>
+              <input type="number" id="settingDailyHours" min="2" max="14" step="0.5" value="8" />
+            </label>
+            <label class="field">
+              <span>Planning Mode</span>
+              <select id="settingPlanMode">
+                <option value="quick">Quick Mode (Zero friction)</option>
+                <option value="guided">Guided Mode (Daily check-in)</option>
+              </select>
+            </label>
+          </div>
+          <div class="toggles-col">
+            <label class="toggle-inline"><input type="checkbox" id="settingReducedMotion" /> <span>Reduce Motion (Accessibility)</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="settingGamification" checked /> <span>Show Momentum & Badges</span></label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h4>Smart Notifications & Quiet Hours</h4>
+          <div class="extra-grid">
+            <label class="field">
+              <span>Quiet Hours Start</span>
+              <input type="time" id="settingQuietStart" value="22:00" />
+            </label>
+            <label class="field">
+              <span>Quiet Hours End</span>
+              <input type="time" id="settingQuietEnd" value="07:30" />
+            </label>
+          </div>
+          <div class="toggles-col">
+            <label class="toggle-inline"><input type="checkbox" id="settingBrowserNotifs" /> <span>Enable Browser Notifications (respects Quiet Hours)</span></label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h4>Ready-Made Blueprints & Backup</h4>
+          <div class="btn-wrap-row">
+            <button type="button" class="pill-btn subtle sm" data-load-template="professional">💼 Load Professional</button>
+            <button type="button" class="pill-btn subtle sm" data-load-template="student">🎓 Load Student</button>
+            <button type="button" class="pill-btn subtle sm" data-load-template="personal">🌿 Load Personal</button>
+            <button type="button" id="btnReplayOnboarding" class="pill-btn subtle sm">👋 Replay Intro</button>
+          </div>
+          <div class="btn-wrap-row" style="margin-top: 10px;">
+            <button type="button" id="btnExportJson" class="pill-btn primary-soft sm">📤 Export JSON</button>
+            <label class="pill-btn primary-soft sm file-pill">
+              📥 Import JSON
+              <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+            </label>
+            <button type="button" id="btnClearPresetTasks" class="pill-btn subtle sm">🧹 Clear Preset Tasks</button>
+            <button type="button" id="btnResetAllData" class="pill-btn danger-soft sm">🗑️ Reset Fresh</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h4>💾 Where Your Data Is Saved</h4>
+          <div id="storageInfoBox" class="storage-info-box"></div>
+        </div>
+
+        <div class="settings-group" id="privacyComplianceBox">
+          <h4>🛡️ Privacy Policy &amp; App Info (v1.0.0)</h4>
+          <p class="muted-text" style="font-size:0.82rem;line-height:1.5;margin:4px 0 0;">
+            <strong>100% Local-First Privacy:</strong> FlowState collects zero analytics, zero telemetry, and makes zero external cloud API calls.
+            Your tasks, habits, focus logs, and FlowAI conversation memory stay strictly on your device in local app storage
+            (<code>%LOCALAPPDATA%\FlowState\flowstate_disk.json</code>). Export a full JSON backup anytime above.
+          </p>
+        </div>
+      </div>
+
+      <!-- TAB 2: PREFERENCES, 6 THEMES, BOX COLORS & LAYOUT -->
+      <div id="settingsTabPreferences" class="settings-sections hidden">
+        <div class="settings-group" style="border-top:none;padding-top:0;">
+          <h4>🎨 Curated Themes</h4>
+          <div class="theme-presets-grid" id="themePresetsGrid">
+            <button type="button" class="theme-swatch-card" data-theme-choice="orca">
+              <div class="swatch-dots"><span style="background:#0b0b0d"></span><span style="background:#ffffff;border:1px solid #ccc"></span><span style="background:#52525b"></span></div>
+              <strong>🐋 Classic B&amp;W Orca</strong>
+              <span>Animated Orca &amp; monochrome ink</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="velvet">
+              <div class="swatch-dots"><span style="background:#0e0b16"></span><span style="background:#7c3aed"></span><span style="background:#c084fc"></span></div>
+              <strong>🔮 Purple &amp; Black</strong>
+              <span>Midnight obsidian + electric violet</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="honeybee">
+              <div class="swatch-dots"><span style="background:#3a2414"></span><span style="background:#f59e0b"></span><span style="background:#fde047"></span></div>
+              <strong>🐝 Honey Bee</strong>
+              <span>Rich brown &amp; golden yellow</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="greyviolet">
+              <div class="swatch-dots"><span style="background:#d4d6df"></span><span style="background:#7e5bef"></span><span style="background:#4b4e5d"></span></div>
+              <strong>🌫️ Grey &amp; Purple</strong>
+              <span>Soft slate grey + lilac aesthetic</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="meadow">
+              <div class="swatch-dots"><span style="background:#1b4332"></span><span style="background:#40916c"></span><span style="background:#facc15"></span></div>
+              <strong>🌿 Green &amp; Yellow</strong>
+              <span>Botanical emerald + sunlit gold</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="retro">
+              <div class="swatch-dots"><span style="background:#f3e7d0"></span><span style="background:#d95d39"></span><span style="background:#335c67"></span></div>
+              <strong>📼 Retro Groove</strong>
+              <span>70s parchment, rust &amp; mustard</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="light">
+              <div class="swatch-dots"><span style="background:#faf6ec"></span><span style="background:#ee5d76"></span><span style="background:#398974"></span></div>
+              <strong>☀️ Editorial Cream</strong>
+              <span>Default warm coral &amp; forest teal</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="dark">
+              <div class="swatch-dots"><span style="background:#131218"></span><span style="background:#ee5d76"></span><span style="background:#8c90f6"></span></div>
+              <strong>🌙 Warm Obsidian</strong>
+              <span>Editorial dark mode</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: UI WORLDS (Full Layout & Shell Transforming Themes) -->
+      <div id="settingsTabUIWorlds" class="settings-sections hidden">
+        <div class="settings-group" style="border-top:none;padding-top:0;">
+          <h4>🕹️ Full UI-Changing Worlds</h4>
+          <p class="muted-text" style="margin:0 0 12px;">These modes reshape the entire interface — window chrome, fonts, bars, checkboxes, scrollbars, and layout.</p>
+          <div class="theme-presets-grid ui-worlds-grid">
+            <button type="button" class="theme-swatch-card" data-theme-choice="retroos">
+              <div class="swatch-dots"><span style="background:#7492cb"></span><span style="background:#eae9e1;border:1px solid #14151a"></span><span style="background:#fbf3c4;border:1px solid #14151a"></span></div>
+              <strong>🖥️ Retro Computer OS</strong>
+              <span>Poot OS 90s dithered blue desktop, top menu bar, right icon dock &amp; pixel windows</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="pastelpaint">
+              <div class="swatch-dots"><span style="background:#b5cfc2"></span><span style="background:#f2b3ae"></span><span style="background:#f7eed8"></span><span style="background:#ee5b55"></span></div>
+              <strong>🌸 Pastel Pixel Paint</strong>
+              <span>Mint grid paper, blush-pink untitled.Paint windows, cherry scrubber &amp; cream UI</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="pixelconcept">
+              <div class="swatch-dots"><span style="background:#e4f1fe"></span><span style="background:#1e3a8a"></span><span style="background:#86efac"></span><span style="background:#c084fc"></span></div>
+              <strong>☁️ Sky Pixel Arcade</strong>
+              <span>Ice-blue clouds, ♡ ♡ ♡ cobalt-framed cards, synthwave banner &amp; segmented pixel bars</span>
+            </button>
+            <button type="button" class="theme-swatch-card" data-theme-choice="olivelcd">
+              <div class="swatch-dots"><span style="background:#9ca37d"></span><span style="background:#aeb58f"></span><span style="background:#1c2013"></span><span style="background:#5a7099"></span></div>
+              <strong>📟 Olive LCD Retro</strong>
+              <span>Matte sage-olive terminal, 0px black frames, dotted sliders &amp; square pixel checkboxes</span>
+            </button>
+          </div>
+          <div class="form-actions-right" style="margin-top:14px;">
+            <button type="button" id="btnReturnStandardUI" class="pill-btn subtle sm">↩️ Return to Standard Editorial UI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHARED APPEARANCE CUSTOMIZER (shown on both Color Themes & UI Worlds tabs) -->
+      <div id="sharedAppearanceCustomizer" class="settings-sections hidden" style="margin-top:14px;">
+        <div class="settings-group">
+          <h4>🖌️ Custom Box &amp; Canvas Colors (Works on Every Theme &amp; UI World)</h4>
+          <div class="extra-grid">
+            <label class="field">
+              <span>Box / Card Color</span>
+              <div class="color-picker-row">
+                <input type="color" id="prefCustomBoxColor" value="#ffffff" />
+                <button type="button" class="text-btn" data-clear-color="customBoxColor">Auto</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Accent / Header Color</span>
+              <div class="color-picker-row">
+                <input type="color" id="prefCustomAccentColor" value="#ee5d76" />
+                <button type="button" class="text-btn" data-clear-color="customAccentColor">Auto</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Background Color</span>
+              <div class="color-picker-row">
+                <input type="color" id="prefCustomBgColor" value="#faf6ec" />
+                <button type="button" class="text-btn" data-clear-color="customBgColor">Auto</button>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h4>📐 Layout, Density &amp; Box Style</h4>
+          <div class="extra-grid">
+            <label class="field">
+              <span>Home Layout</span>
+              <select id="prefHomeLayout">
+                <option value="split">2-Column Split (Default)</option>
+                <option value="single">Single Column Stream</option>
+                <option value="timeline-first">Timeline &amp; Habits First</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Spacing Density</span>
+              <select id="prefDensity">
+                <option value="cozy">Cozy (Default)</option>
+                <option value="compact">Compact (More at once)</option>
+                <option value="spacious">Spacious (Airy)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Box Corners</span>
+              <select id="prefRadius">
+                <option value="rounded">Pill Rounded (28px)</option>
+                <option value="soft">Soft Medium (16px)</option>
+                <option value="sharp">Sharp Retro (6px)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Box Surface Style</span>
+              <select id="prefBoxStyle">
+                <option value="matte">Matte Editorial</option>
+                <option value="outlined">Crisp Outlined</option>
+                <option value="elevated">Soft Floating Shadow</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions-right" style="margin-top:12px;">
+            <button type="button" id="btnResetPreferences" class="pill-btn subtle sm">↺ Reset Appearance</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple Prompt Modal for New Goal / Project -->
+  <div id="entityModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="entityModalTitle">Create</h3>
+        <button id="btnCloseEntityModal" class="icon-btn sm" aria-label="Close">✕</button>
+      </div>
+      <form id="entityForm" class="modal-body-form">
+        <input type="hidden" id="entityType" />
+        <label class="field">
+          <span>Name</span>
+          <input type="text" id="entityNameInput" required />
+        </label>
+        <label class="field" id="entityAreaWrap">
+          <span>Area</span>
+          <select id="entityAreaSelect">
+            <option value="Work">Work</option>
+            <option value="Study">Study</option>
+            <option value="Personal">Personal</option>
+            <option value="Wellness">Wellness</option>
+          </select>
+        </label>
+        <label class="field" id="entityCollabWrap">
+          <span>Shared Collaborators (comma-separated, optional)</span>
+          <input type="text" id="entityCollabInput" placeholder="e.g. Maya, Alex" />
+        </label>
+        <label class="field" id="entityMilestoneWrap">
+          <span>Target Milestones (comma-separated)</span>
+          <input type="text" id="entityMilestonesInput" placeholder="e.g. Outline, Draft, Final Polish" />
+        </label>
+        <div class="form-actions-right">
+          <button type="submit" class="pill-btn primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Interactive Spotlight Walkthrough Layer (points directly at each real feature) -->
+  <div id="tourSpotlightLayer" class="tour-spotlight-layer hidden" role="dialog" aria-modal="true" aria-labelledby="tourPopTitle">
+    <div id="tourHighlightBox" class="tour-highlight-box" aria-hidden="true"></div>
+    <div id="tourPopover" class="tour-popover">
+      <div id="tourArrow" class="tour-arrow" aria-hidden="true"></div>
+      <div class="tour-pop-top">
+        <span id="tourStepCounter" class="tour-step-pill">Step 1 / 12</span>
+        <button id="btnTourClose" class="text-btn" style="font-size:0.78rem;">Skip Tour</button>
+      </div>
+      <h3 id="tourPopTitle">Feature Title</h3>
+      <p id="tourPopBody" class="tour-pop-body"></p>
+      <div id="tourFinalBtns" class="tour-final-actions hidden">
+        <button type="button" id="btnSpotClearPresets" class="pill-btn primary sm full-width">🧹 Remove Preset Tasks &amp; Create Mine</button>
+        <button type="button" id="btnSpotKeepPresets" class="pill-btn subtle sm full-width">✨ Keep Preset Tasks &amp; Explore</button>
+      </div>
+      <div id="tourNavRow" class="tour-pop-footer">
+        <button type="button" id="btnTourPrev" class="pill-btn xs subtle">← Back</button>
+        <button type="button" id="btnTourNext" class="pill-btn sm primary">Next Feature →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating FlowState Mini-AI Assistant Launcher & Drawer -->
+  <button id="btnFlowAiFab" class="ai-fab" aria-label="Open FlowState Mini-AI Assistant" title="Ask FlowState Mini-AI (Ctrl+K)">
+    <span>✨</span>
+    <span class="ai-fab-label">FlowAI</span>
+  </button>
+
+  <aside id="flowAiDrawer" class="ai-drawer hidden" role="dialog" aria-label="FlowState Mini-AI Assistant">
+    <div class="ai-drawer-header">
+      <div>
+        <div class="eyebrow" style="color:rgba(255,255,255,0.82);">LOCAL NEURAL MINI-MODEL</div>
+        <div style="font-weight:700;font-size:1rem;">✨ FlowAI Command Center</div>
+        <div id="aiModelMeta" class="ai-meta-line">FlowState-MiniNet-v2 · 8,634 params · 97% val</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button id="btnClearAiChat" class="icon-btn sm" title="Clear chat history" aria-label="Clear FlowAI chat">🧹</button>
+        <button id="btnCloseAiDrawer" class="icon-btn sm" aria-label="Close FlowAI">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-quick-prompts">
+      <button type="button" class="ai-chip" data-ai-prompt="What should I do next?">🧭 What next?</button>
+      <button type="button" class="ai-chip" data-ai-prompt="Draft my day">🧠 Draft My Day</button>
+      <button type="button" class="ai-chip" data-ai-prompt="Meditate 5 minutes">🪷 5m Reset</button>
+      <button type="button" class="ai-chip" data-ai-prompt="Start deep work 50m">🎯 Deep Work</button>
+      <button type="button" class="ai-chip" data-ai-prompt="Show my deadlines">⏳ Deadlines</button>
+      <button type="button" class="ai-chip" data-ai-prompt="help">❓ All Commands</button>
+    </div>
+
+    <div id="aiMessagesList" class="ai-messages">
+      <div class="ai-msg bot">
+        Hi! I'm your tiny local neural assistant. Ask me to <strong>create tasks, plan your day, start focus or meditation, log habits, create goals, or switch views</strong>!
+      </div>
+    </div>
+
+    <form id="flowAiForm" class="ai-input-row" autocomplete="off">
+      <input id="flowAiInput" type="text" placeholder="Try: 'add study physics 1h' or 'start focus'..." aria-label="Ask FlowAI" />
+      <button type="submit" class="pill-btn primary sm">Run →</button>
+    </form>
+  </aside>
+
+  <!-- Toast & Confetti Layer -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Modular JS (Classic deferred scripts so it works on both file:// and http://) -->
+  <script defer src="js/state.js"></script>
+  <script defer src="js/nlp-energy.js"></script>
+  <script defer src="js/scheduler.js"></script>
+  <script defer src="js/audio-fx.js"></script>
+  <script defer src="js/ai-model-weights.js"></script>
+  <script defer src="js/flow-ai.js"></script>
+  <script defer src="js/views-core.js"></script>
+  <script defer src="js/views-modules.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

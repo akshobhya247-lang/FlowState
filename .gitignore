@@ -1,0 +1,19 @@
+# Generated C++ embedded byte headers & intermediate build objects
+desktop/embedded_html.h
+desktop/embedded_payload.h
+desktop/FlowState_offline.html
+desktop/FlowState_stage.exe
+desktop/*.res
+desktop/__pycache__/
+__pycache__/
+
+# Compiled executables (distribute via GitHub Releases v1.0.0+)
+FlowState.exe
+FlowState_updated.exe
+FlowState_Setup.exe
+FlowState_Setup_updated.exe
+
+# Windows / editor clutter
+Thumbs.db
+.DS_Store
+desktop.ini
