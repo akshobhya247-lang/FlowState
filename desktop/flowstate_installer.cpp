@@ -157,7 +157,7 @@ static void register_uninstall(const std::string& installDir, const std::string&
         };
         setStr("DisplayName", "FlowState: Daily Energy Planner");
         setStr("DisplayVersion", "1.0.0");
-        setStr("Publisher", "FlowState Labs");
+        setStr("Publisher", "Maximum Cloud");
         setStr("InstallLocation", installDir);
         setStr("DisplayIcon", installDir + "\\FlowState.exe");
         setStr("UninstallString", "\"" + uninstExe + "\" --uninstall");

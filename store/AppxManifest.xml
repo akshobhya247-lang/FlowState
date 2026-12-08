@@ -10,14 +10,14 @@
     by Microsoft Partner Center -> Product Identity before running makeappx pack.
   -->
   <Identity
-    Name="FlowStateLabs.FlowStateEnergyPlanner"
-    Publisher="CN=00000000-0000-0000-0000-000000000000"
+    Name="MaximumCloud.FlowStateDailyEnergyPlanner"
+    Publisher="CN=125C4C4D-EC90-4FA6-BFDD-D975F91125A1"
     Version="1.0.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>FlowState: Daily Energy Planner</DisplayName>
-    <PublisherDisplayName>FlowState Labs</PublisherDisplayName>
+    <PublisherDisplayName>Maximum Cloud</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Offline-first productivity OS unifying Life Energy Meter pacing, task management, time-blocking, Pomodoro focus, meditation recovery, habits, and local FlowAI assistance.</Description>
   </Properties>

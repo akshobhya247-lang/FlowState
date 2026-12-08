@@ -16,11 +16,11 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "FlowState Labs"
+      VALUE "CompanyName", "Maximum Cloud"
       VALUE "FileDescription", "FlowState: Daily Energy Planner (Offline Desktop Edition)"
       VALUE "FileVersion", "1.0.0.0"
       VALUE "InternalName", "FlowState"
-      VALUE "LegalCopyright", "Copyright (C) 2026 FlowState Labs"
+      VALUE "LegalCopyright", "Copyright (C) 2026 Maximum Cloud"
       VALUE "OriginalFilename", "FlowState.exe"
       VALUE "ProductName", "FlowState: Daily Energy Planner"
       VALUE "ProductVersion", "1.0.0.0"
